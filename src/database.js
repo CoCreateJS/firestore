@@ -36,7 +36,7 @@ function database(method, data) {
                     process.emit("usage", {
                         type: "egress",
                         data: { api: "listDatabases", context: dbName },
-                        organization_id: data.organization_id
+                        organizationId: data.organizationId
                     });
 
                     if (data.filter && data.filter.query) {
@@ -62,7 +62,7 @@ function database(method, data) {
                         process.emit("usage", {
                             type: "egress",
                             data: { api: "recursiveDelete", collection: col.id },
-                            organization_id: data.organization_id
+                            organizationId: data.organizationId
                         });
                         await db.recursiveDelete(col);
                     }

@@ -81,15 +81,15 @@ function object(method, data) {
                                 delete data[type][i].modified;
 
                                 const id = data[type][i]._id || `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-                                const orgId = data.organization_id;
+                                const orgId = data.organizationId;
                                 const created = {
                                     on: new Date(data.timeStamp).toISOString(),
-                                    by: data.user_id || data.clientId
+                                    by: data.userId || data.clientId
                                 };
 
                                 const recordPayload = { ...data[type][i] };
                                 delete recordPayload._id;
-                                delete recordPayload.organization_id;
+                                delete recordPayload.organizationId;
                                 delete recordPayload.created;
                                 delete recordPayload.updated;
 
@@ -98,12 +98,12 @@ function object(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "setDoc", path: `${array}/${id}`, payload: recordPayload },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 await docRef.set({
                                     _id: id,
-                                    organization_id: orgId,
+                                    organizationId: orgId,
                                     created,
                                     updated: created,
                                     ...recordPayload
@@ -116,7 +116,7 @@ function object(method, data) {
                             }
                             else if (method === "read") {
                                 let queryRef = db.collection(array);
-                                queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organization_id);
+                                queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organizationId);
 
                                 if (data.filter && data.filter.sort) {
                                     for (let s of data.filter.sort) {
@@ -136,7 +136,7 @@ function object(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "getDoc", path: `${array}/${data[type][i]._id}` },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const docSnap = await docRef.get();
 
@@ -166,7 +166,7 @@ function object(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "queryCollection", collection: array },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const querySnapshot = await queryRef.get();
                                     
@@ -195,12 +195,12 @@ function object(method, data) {
                                     }
                                 } else if (isFilter) {
                                     let queryRef = db.collection(array);
-                                    queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organization_id);
+                                    queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organizationId);
 
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "queryForUpdate", collection: array },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const querySnapshot = await queryRef.get();
 
@@ -218,18 +218,18 @@ function object(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "deleteDoc", path: `${array}/${data[type][i]._id}` },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     await docRef.delete();
                                     data[type][i] = { _id: data[type][i]._id, $storage, $database, $array };
                                 } else if (isFilter) {
                                     let queryRef = db.collection(array);
-                                    queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organization_id);
+                                    queryRef = compileFilterToFirestore(queryRef, queryFilter, data.organizationId);
 
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "queryForDelete", collection: array },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const querySnapshot = await queryRef.get();
 

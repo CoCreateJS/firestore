@@ -47,11 +47,11 @@ async function dbClient(data) {
 		const connectionKey = typeof storageUrl === "object"
 			? JSON.stringify(storageUrl)
 			: storageUrl;
-		if (!organizations[data.organization_id]) {
-			organizations[data.organization_id] = {};
+		if (!organizations[data.organizationId]) {
+			organizations[data.organizationId] = {};
 		}
 		try {
-			if (!organizations[data.organization_id][connectionKey]) {
+			if (!organizations[data.organizationId][connectionKey]) {
 				const connectionPromise = (async () => {
 					let config = {};
 
@@ -102,14 +102,14 @@ async function dbClient(data) {
 					return client;
 				})();
 
-				organizations[data.organization_id][connectionKey] = connectionPromise;
+				organizations[data.organizationId][connectionKey] = connectionPromise;
 			}
 
 			// Await connection resolution safely
-			return await organizations[data.organization_id][connectionKey];
+			return await organizations[data.organizationId][connectionKey];
 		} catch (error) {
 			console.error(
-				`${data.organization_id}: Firestore failed to connect`
+				`${data.organizationId}: Firestore failed to connect`
 			);
 			errorHandler(data, error);
 			return { status: false };
@@ -124,15 +124,15 @@ async function dbClient(data) {
  * Global Event Listener: orgDeleted
  * Gracefully terminates active Firestore client instances and frees up system memory.
  */
-process.on("orgDeleted", (organization_id) => {
-	const orgPools = organizations[organization_id];
+process.on("orgDeleted", (organizationId) => {
+	const orgPools = organizations[organizationId];
 	if (orgPools) {
-		console.log(`[Firestore Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organization_id}`);
+		console.log(`[Firestore Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organizationId}`);
 		setTimeout(async () => {
-			const currentPools = organizations[organization_id];
+			const currentPools = organizations[organizationId];
 			if (!currentPools) return;
 
-			console.log(`[Firestore Utilities] Cleanup Executing: Closing connection pools for Org: ${organization_id}`);
+			console.log(`[Firestore Utilities] Cleanup Executing: Closing connection pools for Org: ${organizationId}`);
 			const clientPromises = Object.values(currentPools);
 
 			for (const clientPromise of clientPromises) {
@@ -142,12 +142,12 @@ process.on("orgDeleted", (organization_id) => {
 						await client.terminate();
 					}
 				} catch (err) {
-					console.error(`[Firestore Utilities] Error closing Firestore client for Org ${organization_id}:`, err);
+					console.error(`[Firestore Utilities] Error closing Firestore client for Org ${organizationId}:`, err);
 				}
 			}
 
-			delete organizations[organization_id];
-			console.log(`[Firestore Utilities] Memory Cleared: Registry freed for Org: ${organization_id}`);
+			delete organizations[organizationId];
+			console.log(`[Firestore Utilities] Memory Cleared: Registry freed for Org: ${organizationId}`);
 		}, 5000);
 	}
 });
@@ -167,7 +167,7 @@ async function executeUpdateTransaction(db, arrayName, docId, rawUpdateInput, re
 
 			if (!currentRecord) {
 				if (requestData.upsert || rawUpdateInput.upsert || rawUpdateInput.$upsert) {
-					currentRecord = { _id: docId, organization_id: requestData.organization_id };
+					currentRecord = { _id: docId, organizationId: requestData.organizationId };
 				} else {
 					return null;
 				}
@@ -175,21 +175,21 @@ async function executeUpdateTransaction(db, arrayName, docId, rawUpdateInput, re
 
 			const updated = {
 				on: new Date(requestData.timeStamp).toISOString(),
-				by: requestData.user_id || requestData.clientId
+				by: requestData.userId || requestData.clientId
 			};
 
 			const updatedPayload = applyMongoUpdate(currentRecord, rawUpdateInput);
 
 			const savePayload = { ...updatedPayload };
 			delete savePayload._id;
-			delete savePayload.organization_id;
+			delete savePayload.organizationId;
 			delete savePayload.created;
 			delete savePayload.updated;
 			delete savePayload.modified;
 
 			const recordToWrite = {
 				_id: docId,
-				organization_id: requestData.organization_id,
+				organizationId: requestData.organizationId,
 				created: currentRecord.created || updated,
 				updated,
 				...savePayload
@@ -198,7 +198,7 @@ async function executeUpdateTransaction(db, arrayName, docId, rawUpdateInput, re
 			process.emit("usage", {
 				type: "egress",
 				data: { api: "transactionalSetDoc", path: `${arrayName}/${docId}` },
-				organization_id: requestData.organization_id
+				organizationId: requestData.organizationId
 			});
 
 			transaction.set(docRef, recordToWrite);
@@ -309,11 +309,11 @@ function applyMongoUpdate(record, updatePayload) {
  */
 function compileFilterToFirestore(queryRef, filter, organizationId) {
 	// Restrict and enforce organization scope limits uniformly
-	let resolvedQuery = queryRef.where("organization_id", "==", organizationId);
+	let resolvedQuery = queryRef.where("organizationId", "==", organizationId);
 
 	if (filter && filter.query) {
 		for (let key in filter.query) {
-			if (["$or", "$and", "organization_id"].includes(key)) continue;
+			if (["$or", "$and", "organizationId"].includes(key)) continue;
 
 			let value = filter.query[key];
 

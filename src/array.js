@@ -38,7 +38,7 @@ function array(method, data) {
                         process.emit("usage", {
                             type: "egress",
                             data: { api: "listCollections" },
-                            organization_id: data.organization_id
+                            organizationId: data.organizationId
                         });
 
                         const collections = await db.listCollections();
@@ -83,10 +83,10 @@ function array(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "createCollection", collection: array },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
-                                await placeholderDocRef.set({ isPlaceholder: true, organization_id: data.organization_id });
+                                await placeholderDocRef.set({ isPlaceholder: true, organizationId: data.organizationId });
 
                                 arrayArray.push({
                                     name: array,
@@ -106,7 +106,7 @@ function array(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "renameCollection", from: oldName, to: newName },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
 
                                     // Firestore doesn't support atomic collection renames natively.
@@ -141,7 +141,7 @@ function array(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { api: "deleteCollection", collection: array },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
 
                                     const collectionRef = db.collection(array);
