@@ -1,3 +1,19 @@
+# [3.0.0](https://github.com/CoCreateJS/firestore/compare/v2.0.2...v3.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([819bd98](https://github.com/CoCreateJS/firestore/commit/819bd9866e2fe02c85b6a3d7d772ea8f21f92d97))
+
+
+### Bug Fixes
+
+* standardize execute database payloads ([00cc2f3](https://github.com/CoCreateJS/firestore/commit/00cc2f31a886f32b51aba418577e2667c88b80bb))
+* update server dependencies and database behavior ([33d4de9](https://github.com/CoCreateJS/firestore/commit/33d4de96582f4067a19fba1297b76f907f79ac43))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 ## [2.0.2](https://github.com/CoCreateJS/firestore/compare/v2.0.1...v2.0.2) (2026-11-07)
 
 
