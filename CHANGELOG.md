@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/CoCreateJS/firestore/compare/v3.0.0...v3.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* update dependencies and release automation ([1cb4323](https://github.com/CoCreateJS/firestore/commit/1cb4323882922e6bd7a2b62017ad06105bce677a))
+
 # [3.0.0](https://github.com/CoCreateJS/firestore/compare/v2.0.2...v3.0.0) (2026-12-04)
 
 
